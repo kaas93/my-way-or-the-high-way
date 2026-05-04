@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>My Way or the Highway</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>My Way</h1>
+        <button class="btn btn-add" id="addRule">+ New Rule</button>
+      </div>
+      <div class="sidebar-search">
+        <input type="text" id="search" placeholder="Filter rules...">
+      </div>
+      <ul class="rule-list" id="ruleList"></ul>
+    </aside>
+    <main class="editor-area" id="editorArea">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">&#9998;</div>
+        <p>Select a rule or create a new one to get started.</p>
+      </div>
+      <div class="editor-content" id="editorContent" style="display:none">
+        <div class="editor-toolbar">
+          <div class="editor-toolbar-left">
+            <label class="toggle">
+              <input type="checkbox" id="ruleEnabled">
+              <span class="slider"></span>
+            </label>
+            <input type="text" id="rulePattern" class="pattern-input" placeholder="domain.com, *.domain.com, or https://...">
+          </div>
+          <div class="editor-toolbar-right">
+            <span class="save-indicator" id="saveIndicator"></span>
+            <button class="btn btn-danger" id="deleteRule">Delete</button>
+          </div>
+        </div>
+        <div class="editor-panes">
+          <div class="pane">
+            <div class="pane-header">CSS</div>
+            <textarea id="cssEditor" spellcheck="false" placeholder="/* Custom styles */&#10;body {&#10;  background: #1a1a1a;&#10;}"></textarea>
+          </div>
+          <div class="pane-divider"></div>
+          <div class="pane">
+            <div class="pane-header">JavaScript</div>
+            <textarea id="jsEditor" spellcheck="false" placeholder="// Custom script&#10;console.log('Hello from My Way');"></textarea>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="editor.js"></script>
+</body>
+</html>
