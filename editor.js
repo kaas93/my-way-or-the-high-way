@@ -7,6 +7,7 @@ const patternInput = document.getElementById("rulePattern");
 const enabledToggle = document.getElementById("ruleEnabled");
 const cssEditor = document.getElementById("cssEditor");
 const jsEditor = document.getElementById("jsEditor");
+const timingSelect = document.getElementById("ruleTiming");
 const addBtn = document.getElementById("addRule");
 const deleteBtn = document.getElementById("deleteRule");
 const searchInput = document.getElementById("search");
@@ -94,6 +95,7 @@ function showEditor(rule) {
   editorContent.style.display = "";
   patternInput.value = rule.pattern;
   enabledToggle.checked = rule.enabled;
+  timingSelect.value = rule.timing || "idle";
   cssEditor.value = rule.css || "";
   jsEditor.value = rule.js || "";
 }
@@ -120,7 +122,7 @@ function updateSelected(field, value) {
   if (!rule) return;
   rule[field] = value;
   saveRules();
-  if (field === "pattern" || field === "enabled") renderList();
+  if (field === "pattern" || field === "enabled" || field === "timing") renderList();
 }
 
 // --- Events ---
@@ -138,6 +140,7 @@ addBtn.addEventListener("click", () => {
     css: "",
     js: "",
     enabled: true,
+    timing: "idle",
   };
   rules.unshift(rule);
   saveRules();
@@ -168,6 +171,7 @@ patternInput.addEventListener("input", () => debouncedUpdate("pattern", patternI
 cssEditor.addEventListener("input", () => debouncedUpdate("css", cssEditor.value));
 jsEditor.addEventListener("input", () => debouncedUpdate("js", jsEditor.value));
 enabledToggle.addEventListener("change", () => updateSelected("enabled", enabledToggle.checked));
+timingSelect.addEventListener("change", () => updateSelected("timing", timingSelect.value));
 
 // Save immediately on blur
 function flushSave(field, getValue) {

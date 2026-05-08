@@ -30,6 +30,11 @@
               <span class="slider"></span>
             </label>
             <input type="text" id="rulePattern" class="pattern-input" placeholder="domain.com, *.domain.com, or https://...">
+            <select id="ruleTiming" class="timing-select">
+              <option value="idle">Normal</option>
+              <option value="start">Early (before render)</option>
+              <option value="end">Late (page loaded)</option>
+            </select>
           </div>
           <div class="editor-toolbar-right">
             <span class="save-indicator" id="saveIndicator"></span>

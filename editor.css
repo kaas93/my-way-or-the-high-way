@@ -196,6 +196,18 @@ html, body {
 }
 .pattern-input:focus { outline: none; border-color: var(--border-focus); }
 
+.timing-select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+.timing-select:focus { outline: none; border-color: var(--border-focus); }
+
 /* Editor panes (side by side) */
 .editor-panes {
   flex: 1;

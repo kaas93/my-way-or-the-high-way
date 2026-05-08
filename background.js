@@ -8,19 +8,102 @@ chrome.runtime.onMessage.addListener((msg) => {
   }
 });
 
-// Inject CSS/JS on page load
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  if (changeInfo.status !== "complete" || !tab.url) return;
-  injectForTab(tabId, tab.url);
+// --- Injection timing ---
+
+// On startup and whenever rules change, sync registered content scripts for "start" rules
+chrome.runtime.onStartup?.addListener(syncRegisteredScripts);
+chrome.runtime.onInstalled?.addListener(syncRegisteredScripts);
+
+// Listen for storage changes to re-sync registrations
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes[RULES_KEY]) {
+    syncRegisteredScripts();
+  }
 });
 
-// Also inject on navigation committed (catches faster than onUpdated in some cases)
+async function syncRegisteredScripts() {
+  // Unregister all existing dynamic scripts managed by us
+  try {
+    const existing = await chrome.scripting.getRegisteredContentScripts();
+    const ours = existing.filter(s => s.id.startsWith("mw_"));
+    if (ours.length) {
+      await chrome.scripting.unregisterContentScripts({ ids: ours.map(s => s.id) });
+    }
+  } catch {}
+
+  // Register scripts for "start" timing rules
+  const data = await chrome.storage.local.get(RULES_KEY);
+  const rules = data[RULES_KEY] || [];
+  const startRules = rules.filter(r => r.enabled && r.timing === "start");
+
+  const scripts = [];
+  for (const rule of startRules) {
+    const matches = patternToMatchPatterns(rule.pattern);
+    if (!matches.length) continue;
+
+    if (rule.css && rule.css.trim()) {
+      scripts.push({
+        id: `mw_css_${rule.id}`,
+        matches,
+        css: [{ code: rule.css }],
+        runAt: "document_start",
+      });
+    }
+
+    if (rule.js && rule.js.trim()) {
+      scripts.push({
+        id: `mw_js_${rule.id}`,
+        matches,
+        js: [{ code: rule.js }],
+        runAt: "document_start",
+        world: "MAIN",
+      });
+    }
+  }
+
+  if (scripts.length) {
+    try {
+      await chrome.scripting.registerContentScripts(scripts);
+    } catch (e) {
+      console.warn("[My Way] Failed to register content scripts:", e);
+    }
+  }
+}
+
+// Convert our pattern format to Chrome match patterns
+function patternToMatchPatterns(pattern) {
+  if (!pattern) return [];
+  pattern = pattern.trim().toLowerCase();
+
+  // Already a URL prefix
+  if (pattern.startsWith("http://") || pattern.startsWith("https://")) {
+    return [pattern.endsWith("*") ? pattern : pattern + "*"];
+  }
+
+  // Wildcard subdomain: *.example.com
+  if (pattern.startsWith("*.")) {
+    return [`*://${pattern}/*`];
+  }
+
+  // Plain hostname
+  return [`*://${pattern}/*`, `*://www.${pattern}/*`];
+}
+
+// --- Programmatic injection for "idle" and "end" rules ---
+
+// "idle" rules: inject on navigation commit (early, DOM may not be ready)
 chrome.webNavigation?.onCommitted?.addListener((details) => {
   if (details.frameId !== 0) return;
-  setTimeout(() => injectForTab(details.tabId, details.url), 50);
+  injectForTab(details.tabId, details.url, "idle");
 });
 
-function injectForTab(tabId, url) {
+// "end" rules: inject when page is fully loaded
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.status !== "complete" || !tab.url) return;
+  injectForTab(tabId, tab.url, "end");
+});
+
+function injectForTab(tabId, url, timing) {
   if (!url || url.startsWith("chrome://") || url.startsWith("chrome-extension://")) return;
 
   let hostname;
@@ -35,6 +118,10 @@ function injectForTab(tabId, url) {
 
     for (const rule of rules) {
       if (!rule.enabled) continue;
+      // "start" rules are handled by registered content scripts
+      const ruleTiming = rule.timing || "idle";
+      if (ruleTiming === "start") continue;
+      if (ruleTiming !== timing) continue;
       if (!matchPattern(rule.pattern, url, hostname)) continue;
 
       if (rule.css && rule.css.trim()) {

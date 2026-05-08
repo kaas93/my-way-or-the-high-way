@@ -3,7 +3,7 @@
   "name": "My Way or the Highway",
   "version": "1.3.0",
   "description": "Apply custom CSS and JS to any website. No telemetry, no tracking.",
-  "permissions": ["storage", "tabs", "scripting", "userScripts"],
+  "permissions": ["storage", "tabs", "scripting", "userScripts", "webNavigation"],
   "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup.html",
