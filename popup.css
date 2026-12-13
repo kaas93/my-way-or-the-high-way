@@ -89,3 +89,17 @@ header h1 {
 .empty-hint {
   margin-top: 8px;
 }
+
+/* userScripts permission warning */
+.warning {
+  padding: 8px 12px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-bright);
+  background: rgba(239, 68, 68, 0.15);
+  border-bottom: 1px solid var(--danger);
+}
+
+.warning[hidden] {
+  display: none;
+}

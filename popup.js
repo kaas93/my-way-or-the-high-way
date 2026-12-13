@@ -115,6 +115,12 @@ newRuleBtn.addEventListener("click", () => {
 
 // --- Init ---
 
+try {
+  chrome.userScripts.getScripts().catch(() => {});
+} catch {
+  document.getElementById("userScriptsWarning").hidden = false;
+}
+
 chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
   const tab = tabs[0];
   if (tab && tab.url) {
